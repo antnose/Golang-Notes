@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"go.mongodb.org/mongo-driver/mongo"
+	"go.mongodb.org/mongo-driver/v2/bson"
 )
 
 type Repo struct {
@@ -29,4 +30,26 @@ func (r *Repo) Create(ctx context.Context, note Note) (Note, error) {
 	}
 
 	return note, nil
+}
+
+func (r *Repo) List(ctx context.Context) ([]Note, error) {
+	opCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+
+	filter := bson.M{}
+
+	cursor, err := r.coll.Find(opCtx, filter)
+	if err != nil {
+		return nil, fmt.Errorf("find notes failed: %v", err)
+	}
+
+	defer cursor.Close(opCtx)
+
+	var notes []Note
+
+	if err := cursor.All(opCtx, &notes); err != nil {
+		return nil, fmt.Errorf("Decode notes failed: %v", err)
+	}
+
+	return notes, nil
 }
