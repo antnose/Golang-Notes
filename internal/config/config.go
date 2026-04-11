@@ -16,10 +16,10 @@ type Config struct {
 func Load() (Config, error) {
 
 	if err := godotenv.Load(); err != nil {
-		return Config{}, fmt.Errorf("Failed to load .env")
+		return Config{}, fmt.Errorf("Failed to load .env %v", err)
 	}
 
-	mongoURI, err := extractEnv("MONGO_URI")
+	mongoURI, err := extractEnv("MONGO_URL")
 	if err != nil {
 		return Config{}, err
 	}
